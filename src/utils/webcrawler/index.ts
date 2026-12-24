@@ -1,7 +1,4 @@
 
-// Main service export
-export { WebCrawlerService } from './WebCrawlerService';
-
 // Utility classes exports
 export { TextAnalyzer } from './TextAnalyzer';
 export { SpellChecker } from './SpellChecker';

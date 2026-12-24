@@ -127,7 +127,7 @@ export default {
 				'blur-in': 'blur-in 0.4s ease-out'
 			},
 			fontFamily: {
-				sans: ['Inter var', 'sans-serif'],
+				sans: ['Archivo Variable', 'system-ui', 'sans-serif'],
 				mono: ['SF Mono', 'monospace']
 			},
 			backdropFilter: {

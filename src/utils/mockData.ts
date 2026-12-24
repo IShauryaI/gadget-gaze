@@ -1,11 +1,20 @@
 
+// How the back of the phone is drawn
+export interface PhoneLook {
+  body: string;
+  camera: 'square' | 'column' | 'bar' | 'circle' | 'corner-circle' | 'lights';
+  corner: number;
+}
+
 export interface Phone {
   id: string;
   brand: string;
   model: string;
   price: number;
   releaseYear: number;
-  image: string;
+  look?: PhoneLook; // Drawn only when there is no photo
+  photo?: { by: string; license: string; page: string };
+  priceNote?: string;
   rating: number;
   specs: {
     display: string;
@@ -27,7 +36,7 @@ export const phones: Phone[] = [
     model: "iPhone 15 Pro",
     price: 999,
     releaseYear: 2023,
-    image: "https://placehold.co/600x800/f5f5f7/999999?text=iPhone+15+Pro",
+    photo: { by: "Ka Kit Pang", license: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:IPhone_15_pro.png" },
     rating: 4.8,
     specs: {
       display: "6.1-inch Super Retina XDR OLED, 120Hz",
@@ -47,7 +56,7 @@ export const phones: Phone[] = [
     model: "Galaxy S24 Ultra",
     price: 1199,
     releaseYear: 2024,
-    image: "https://placehold.co/600x800/f5f5f7/999999?text=Galaxy+S24+Ultra",
+    photo: { by: "Dinkun Chen", license: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:SAMSUNG_Galaxy_S24_Ultra_(2).jpg" },
     rating: 4.7,
     specs: {
       display: "6.8-inch Dynamic AMOLED 2X, 120Hz",
@@ -67,7 +76,7 @@ export const phones: Phone[] = [
     model: "Pixel 8 Pro",
     price: 999,
     releaseYear: 2023,
-    image: "https://placehold.co/600x800/f5f5f7/999999?text=Pixel+8+Pro",
+    photo: { by: "SimonWaldherr", license: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Google_Pixel_8_Pro.jpg" },
     rating: 4.6,
     specs: {
       display: "6.7-inch LTPO OLED, 120Hz",
@@ -87,7 +96,7 @@ export const phones: Phone[] = [
     model: "14 Ultra",
     price: 1299,
     releaseYear: 2024,
-    image: "https://placehold.co/600x800/f5f5f7/999999?text=Xiaomi+14+Ultra",
+    photo: { by: "RuinDig/Yuki Uchida", license: "CC BY 4.0", page: "https://commons.wikimedia.org/wiki/File:Shibuya-Tokyo---2024-08-28_066.jpg" },
     rating: 4.5,
     specs: {
       display: "6.73-inch LTPO AMOLED, 120Hz",
@@ -107,7 +116,7 @@ export const phones: Phone[] = [
     model: "12",
     price: 799,
     releaseYear: 2024,
-    image: "https://placehold.co/600x800/f5f5f7/999999?text=OnePlus+12",
+    look: { body: "#2f6b57", camera: "corner-circle", corner: 0.13 },
     rating: 4.5,
     specs: {
       display: "6.82-inch LTPO AMOLED, 120Hz",
@@ -122,12 +131,12 @@ export const phones: Phone[] = [
     mentions: 540
   },
   {
-    id: "motorolaedge40ultra",
+    id: "motorolaedge40pro",
     brand: "Motorola",
-    model: "Edge 40 Ultra",
+    model: "Edge 40 Pro",
     price: 799,
     releaseYear: 2023,
-    image: "https://placehold.co/600x800/f5f5f7/999999?text=Motorola+Edge+40+Ultra",
+    look: { body: "#5a4a78", camera: "square", corner: 0.12 },
     rating: 4.3,
     specs: {
       display: "6.67-inch pOLED, 165Hz",
@@ -147,7 +156,7 @@ export const phones: Phone[] = [
     model: "Phone (2)",
     price: 699,
     releaseYear: 2023,
-    image: "https://placehold.co/600x800/f5f5f7/999999?text=Nothing+Phone+2",
+    photo: { by: "Booredatwork.com", license: "CC BY 3.0", page: "https://commons.wikimedia.org/wiki/File:Nothing_phone_(2)_(Booredatwork.com)_001.png" },
     rating: 4.2,
     specs: {
       display: "6.7-inch LTPO OLED, 120Hz",
@@ -162,52 +171,34 @@ export const phones: Phone[] = [
     mentions: 480
   },
   {
-    id: "asuszenfone10ultra",
+    id: "asuszenfone12ultra",
     brand: "Asus",
-    model: "Zenfone 10 Ultra",
-    price: 899,
-    releaseYear: 2024,
-    image: "https://placehold.co/600x800/f5f5f7/999999?text=Asus+Zenfone+10+Ultra",
+    model: "Zenfone 12 Ultra",
+    price: 1099,
+    priceNote: "European launch price in euros. It was not sold in the US.",
+    releaseYear: 2025,
+    photo: { by: "Yccnt", license: "CC0", page: "https://commons.wikimedia.org/wiki/File:Zenfone_12_Ultra.png" },
     rating: 4.4,
     specs: {
       display: "6.78-inch AMOLED, 144Hz",
-      processor: "Snapdragon 8 Gen 3",
-      ram: "16GB",
+      processor: "Snapdragon 8 Elite",
+      ram: "12GB/16GB",
       storage: "256GB/512GB",
       battery: "5,500 mAh",
-      camera: "50MP main + 32MP ultrawide + 64MP telephoto",
-      features: ["5G", "65W fast charging", "Gaming features", "IP68"]
+      camera: "50MP main + 13MP ultrawide + 32MP telephoto",
+      features: ["5G", "65W fast charging", "15W wireless charging", "IP68"]
     },
     searchCount: 220,
     mentions: 350
   }
 ];
 
-export const popularFeatures = [
-  { name: "5G", count: 1240 },
-  { name: "AMOLED display", count: 980 },
-  { name: "Fast charging", count: 920 },
-  { name: "AI features", count: 850 },
-  { name: "High refresh rate", count: 780 },
-  { name: "Wireless charging", count: 690 },
-  { name: "IP68 water resistance", count: 640 },
-  { name: "Premium build", count: 580 }
-];
-
 export const popularSearches = [
-  "iPhone 15 vs Pixel 8",
-  "Best camera phone 2024",
-  "Fastest charging phone",
-  "S24 Ultra vs iPhone 15 Pro Max",
   "Phones under $800",
-  "Best gaming smartphone"
-];
-
-export const recentSearches = [
-  "OnePlus 12",
-  "Xiaomi 14 Ultra camera",
-  "iPhone 15 Pro battery life",
-  "Samsung S24 vs S23"
+  "Galaxy S24",
+  "Pixel 8 Pro",
+  "Titanium frame",
+  "OnePlus 12"
 ];
 
 export const getTrendingPhones = () => {
@@ -235,3 +226,5 @@ export const getPhonesByFeature = (feature: string) => {
     )
   );
 };
+
+export const showPrice = (phone: Phone) => `${phone.priceNote ? '€' : '$'}${phone.price.toLocaleString('en')}`;

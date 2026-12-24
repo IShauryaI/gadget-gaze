@@ -1,31 +1,27 @@
-
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import HomePage from '@/pages/HomePage';
-import PhoneDetailsPage from '@/pages/PhoneDetailsPage';
-import ComparePage from '@/pages/ComparePage';
-import Search from '@/pages/Search';
-import NotFound from '@/pages/NotFound';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import Layout from '@/components/Layout';
 import WebCrawler from '@/components/webCrawler/WebCrawler';
-import WebCrawlerBackendInfo from '@/components/webCrawler/WebCrawlerBackendInfo';
-import { Toaster } from "@/components/ui/toaster";
+import { CompareProvider } from '@/hooks/use-compare';
+import ComparePage from '@/pages/ComparePage';
+import NotFound from '@/pages/NotFound';
+import PhoneDetailsPage from '@/pages/PhoneDetailsPage';
+import PhonesPage from '@/pages/PhonesPage';
 
-// App component
-const App: React.FC = () => {
-  return (
-    <Router>
+const App = () => (
+  <BrowserRouter>
+    <CompareProvider>
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/phone/:id" element={<PhoneDetailsPage />} />
-        <Route path="/compare" element={<ComparePage />} />
-        <Route path="/search" element={<Search />} />
-        <Route path="/crawler" element={<WebCrawler />} />
-        <Route path="/crawler/backend-info" element={<WebCrawlerBackendInfo />} />
-        <Route path="*" element={<NotFound />} />
+        <Route element={<Layout />}>
+          <Route path="/" element={<PhonesPage />} />
+          <Route path="/search" element={<PhonesPage />} />
+          <Route path="/phone/:id" element={<PhoneDetailsPage />} />
+          <Route path="/compare" element={<ComparePage />} />
+          <Route path="/crawler" element={<WebCrawler />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Routes>
-      <Toaster />
-    </Router>
-  );
-};
+    </CompareProvider>
+  </BrowserRouter>
+);
 
 export default App;
