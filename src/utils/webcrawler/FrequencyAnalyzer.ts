@@ -6,7 +6,7 @@ export class FrequencyAnalyzer {
    * Counts word frequencies in the provided text
    */
   static countWordFrequencies(text: string): WordFrequency {
-    const frequencies: WordFrequency = {};
+    const frequencies: WordFrequency = Object.create(null);
     const words = text.toLowerCase().split(/\W+/).filter(word => word.length > 0);
     
     words.forEach(word => {
