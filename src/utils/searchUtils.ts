@@ -1,5 +1,5 @@
 
-import { phones, Phone } from './mockData';
+import { phones, showPrice, type Phone } from './mockData';
 
 // Function to calculate Levenshtein distance (edit distance)
 export function getEditDistance(a: string, b: string): number {
@@ -31,46 +31,22 @@ export function getEditDistance(a: string, b: string): number {
   return matrix[b.length][a.length];
 }
 
-// Function to check if a search term is misspelled and suggest corrections
+const knownWords = [
+  ...new Set(phones.flatMap(({ brand, model, specs }) => `${brand} ${model} ${specs.features.join(' ')}`.toLowerCase().match(/[a-z]{4,}/g) ?? [])),
+];
+
+// Fix each word on its own, so "samsng galxy" becomes "samsung galaxy"
 export function checkSpelling(term: string): { isCorrect: boolean; suggestion: string | null } {
-  // List of correct terms (brand and model names)
-  const correctTerms: string[] = phones.flatMap(phone => [
-    phone.brand.toLowerCase(),
-    phone.model.toLowerCase(),
-    `${phone.brand} ${phone.model}`.toLowerCase()
-  ]);
-
-  // Check if the term exactly matches any correct term
-  if (correctTerms.includes(term.toLowerCase())) {
-    return { isCorrect: true, suggestion: null };
-  }
-
-  // Find closest match
-  let closestMatch = '';
-  let minDistance = Infinity;
-
-  for (const correctTerm of correctTerms) {
-    const distance = getEditDistance(term.toLowerCase(), correctTerm);
-    // Consider it a potential match if edit distance is small relative to the length of the term
-    const threshold = Math.max(2, Math.floor(correctTerm.length * 0.3));
-    
-    if (distance < minDistance && distance <= threshold) {
-      minDistance = distance;
-      closestMatch = correctTerm;
-    }
-  }
-
-  if (closestMatch) {
-    // Format the suggestion with proper capitalization
-    const formattedSuggestion = closestMatch
-      .split(' ')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
-    
-    return { isCorrect: false, suggestion: formattedSuggestion };
-  }
-
-  return { isCorrect: false, suggestion: null };
+  const words = term.toLowerCase().trim().split(/\s+/);
+  const fixed = words.map((word) => {
+    if (word.length < 4 || /\d/.test(word) || knownWords.includes(word)) return word;
+    const [closest] = knownWords
+      .map((known) => ({ known, distance: getEditDistance(word, known) }))
+      .sort((a, b) => a.distance - b.distance);
+    return closest.distance <= (word.length > 5 ? 2 : 1) ? closest.known : word;
+  });
+  const suggestion = fixed.join(' ');
+  return suggestion === words.join(' ') ? { isCorrect: true, suggestion: null } : { isCorrect: false, suggestion };
 }
 
 // Function to get autocomplete suggestions
@@ -110,10 +86,16 @@ export function searchPhones(query: string): Phone[] {
   if (!query) return [];
   
   const lowerQuery = query.toLowerCase();
-  const terms = lowerQuery.split(' ').filter(term => term.length > 0);
+  // "phones under $800" becomes a price limit
+  const limit = lowerQuery.match(/(?:under|below) \$?(\d+)/);
+  const ignored = ['phone', 'phones', 'smartphone', 'smartphones', 'with', 'best', 'the'];
+  const terms = lowerQuery
+    .replace(limit?.[0] ?? '', '')
+    .split(/\s+/)
+    .filter(term => term.length > 0 && !ignored.includes(term));
   
-  // Simple inverted index implementation
   return phones.filter(phone => {
+    if (limit && phone.price >= Number(limit[1])) return false;
     const searchableText = [
       phone.brand.toLowerCase(),
       phone.model.toLowerCase(),
@@ -144,8 +126,8 @@ export function comparePhones(phoneId1: string, phoneId2: string): {
   // Generate comparison object
   const comparison: Record<string, { value1: string; value2: string; winner: 1 | 2 | 0 }> = {
     price: {
-      value1: `$${phone1.price}`,
-      value2: `$${phone2.price}`,
+      value1: showPrice(phone1),
+      value2: showPrice(phone2),
       winner: phone1.price < phone2.price ? 1 : (phone2.price < phone1.price ? 2 : 0)
     },
     display: {
@@ -210,38 +192,34 @@ function determineDisplayWinner(display1: string, display2: string): 1 | 2 | 0 {
   return 0; // Tie
 }
 
-function extractRefreshRate(displaySpec: string): number {
+export function extractRefreshRate(displaySpec: string): number {
   const match = displaySpec.match(/(\d+)Hz/);
   return match ? parseInt(match[1], 10) : 60; // Default to 60Hz if not found
 }
 
-function extractDisplaySize(displaySpec: string): number {
+export function extractDisplaySize(displaySpec: string): number {
   const match = displaySpec.match(/(\d+\.?\d*)-inch/);
   return match ? parseFloat(match[1]) : 0;
 }
 
 function determineProcessorWinner(proc1: string, proc2: string): 1 | 2 | 0 {
-  // Very simple heuristic: higher gen number is better
-  const genNum1 = extractGenerationNumber(proc1);
-  const genNum2 = extractGenerationNumber(proc2);
-  
-  if (genNum1 > genNum2) return 1;
-  if (genNum2 > genNum1) return 2;
-  
-  return 0; // Tie
+  // Only chips from the same family can be ranked by their number
+  const chip1 = readChip(proc1);
+  const chip2 = readChip(proc2);
+  if (!chip1 || !chip2 || chip1.family !== chip2.family || chip1.number === chip2.number) return 0;
+  return chip1.number > chip2.number ? 1 : 2;
 }
 
-function extractGenerationNumber(processor: string): number {
-  // Extract generation numbers like "8 Gen 3", "A17", etc.
-  const match = processor.match(/(\d+)\s*(?:Gen|Pro)?(?:\s*(\d+))?/);
-  if (!match) return 0;
-  
-  // If format is like "8 Gen 3", combine the numbers
-  if (match[2]) {
-    return parseInt(match[1]) * 10 + parseInt(match[2]);
+function readChip(processor: string): { family: string; number: number } | null {
+  const snapdragon = processor.match(/Snapdragon (\d+)(\+?) Gen (\d+)/);
+  if (snapdragon) {
+    const [, series, plus, generation] = snapdragon;
+    return { family: `Snapdragon ${series}`, number: Number(generation) + (plus ? 0.5 : 0) };
   }
-  // If format is like "A17"
-  return parseInt(match[1]);
+  // Elite came after Gen 3 in the same Snapdragon 8 family
+  if (processor === 'Snapdragon 8 Elite') return { family: 'Snapdragon 8', number: 4 };
+  const other = processor.match(/^(?:Google |Apple )?([A-Za-z]+) ?(\d+)/);
+  return other ? { family: other[1], number: Number(other[2]) } : null;
 }
 
 function compareRam(ram1: string, ram2: string): 1 | 2 | 0 {
@@ -254,7 +232,7 @@ function compareRam(ram1: string, ram2: string): 1 | 2 | 0 {
   return 0; // Tie
 }
 
-function extractRamSize(ramSpec: string): number {
+export function extractRamSize(ramSpec: string): number {
   const match = ramSpec.match(/(\d+)GB/);
   return match ? parseInt(match[1], 10) : 0;
 }
@@ -269,9 +247,9 @@ function compareBattery(battery1: string, battery2: string): 1 | 2 | 0 {
   return 0; // Tie
 }
 
-function extractBatteryCapacity(batterySpec: string): number {
-  const match = batterySpec.match(/(\d+)\s*mAh/);
-  return match ? parseInt(match[1], 10) : 0;
+export function extractBatteryCapacity(batterySpec: string): number {
+  const match = batterySpec.match(/([\d,]+)\s*mAh/);
+  return match ? parseInt(match[1].replace(/,/g, ''), 10) : 0;
 }
 
 function determineCameraWinner(camera1: string, camera2: string): 1 | 2 | 0 {
@@ -292,7 +270,44 @@ function determineCameraWinner(camera1: string, camera2: string): 1 | 2 | 0 {
   return 0; // Tie
 }
 
-function extractMainCameraMp(cameraSpec: string): number {
+export function extractMainCameraMp(cameraSpec: string): number {
   const match = cameraSpec.match(/(\d+)MP\s+main/);
   return match ? parseInt(match[1], 10) : 0;
+}
+
+export interface Filters {
+  query: string;
+  brand: string;
+  price: string;
+  features: string[];
+  sort: string;
+}
+
+export const PRICES: Record<string, { label: string; fits: (price: number) => boolean }> = {
+  low: { label: 'Under $750', fits: (price) => price < 750 },
+  mid: { label: '$750 to $999', fits: (price) => price >= 750 && price <= 999 },
+  high: { label: '$1,000 and up', fits: (price) => price >= 1000 },
+};
+
+export const FEATURES: Record<string, { label: string; fits: (phone: Phone) => boolean }> = {
+  fast: { label: 'Fast charging', fits: (phone) => phone.specs.features.some((f) => /fast charging/i.test(f)) },
+  wireless: { label: 'Wireless charging', fits: (phone) => phone.specs.features.some((f) => /wireless/i.test(f)) },
+  battery: { label: '5,000 mAh or more', fits: (phone) => extractBatteryCapacity(phone.specs.battery) >= 5000 },
+  smooth: { label: 'Over 120 Hz', fits: (phone) => extractRefreshRate(phone.specs.display) > 120 },
+};
+
+export const SORTS: Record<string, { label: string; by: (a: Phone, b: Phone) => number }> = {
+  popular: { label: 'Most searched', by: (a, b) => b.searchCount - a.searchCount },
+  cheap: { label: 'Lowest price', by: (a, b) => a.price - b.price },
+  battery: { label: 'Biggest battery', by: (a, b) => extractBatteryCapacity(b.specs.battery) - extractBatteryCapacity(a.specs.battery) },
+  size: { label: 'Smallest screen', by: (a, b) => extractDisplaySize(a.specs.display) - extractDisplaySize(b.specs.display) },
+};
+
+export function browsePhones({ query, brand, price, features, sort }: Filters): Phone[] {
+  const found = query.trim() ? searchPhones(query) : phones;
+  return found
+    .filter((phone) => !brand || phone.brand === brand)
+    .filter((phone) => !PRICES[price] || PRICES[price].fits(phone.price))
+    .filter((phone) => features.every((key) => FEATURES[key]?.fits(phone) ?? true))
+    .sort((SORTS[sort] ?? SORTS.popular).by);
 }

@@ -1,62 +1,56 @@
-# Gadget Gaze — Product Discovery & Showcase Platform
+# Gadget Gaze
 
-[![Build Status](https://img.shields.io/github/workflow/status/IShauryaI/gadget-gaze/CI)](https://github.com/IShauryaI/gadget-gaze/actions)
-[![License](https://img.shields.io/github/license/IShauryaI/gadget-gaze)](LICENSE)
+A website to search and compare phones, built with React and TypeScript. The phone data is a small sample of eight phones that ships with the site, so it needs no server.
 
-## Overview
+## What it does
 
-A modern product discovery platform for exploring and showcasing the latest technology gadgets and electronics. Built with React and TypeScript, featuring an intuitive interface for browsing products, detailed specifications, and user reviews.
+- **Search** by brand, model, chip, camera or feature, or with a price limit such as `phones under $800`
+- **Fix spelling:** `samsng galxy` suggests "samsung galaxy", using edit distance
+- **Suggest** phones and features while you type
+- **Filter** by brand, price, charging, battery size and screen speed, and sort the results
+- **Compare** two phones side by side and see which one wins on price, battery, camera, screen and memory
+- **Read page text:** paste any text to pull out emails, phone numbers, links and the most used words
 
-## Features
+Chips are only ranked against others of the same family. A17 and Snapdragon 8 Gen 3 use different numbers, so the site calls that a tie.
 
-- **Product Discovery** - Browse curated collections of latest tech gadgets
-- **Detailed Specifications** - Comprehensive product information and comparisons
-- **User Reviews** - Community-driven ratings and feedback system
-- **Search & Filter** - Advanced filtering by category, price, and features
-- **Responsive Design** - Optimized for mobile and desktop experiences
-- **Product Wishlist** - Save and organize favorite products
+## Run it
 
-## Tech Stack
+You need Node.js 20 or newer.
 
-**Frontend**: TypeScript, React 18, Vite  
-**UI Framework**: Tailwind CSS, shadcn/ui  
-**State Management**: React Hook Form, Context API  
-**Build Tool**: Vite with SWC  
-**Deployment**: Vercel/Netlify
-
-## Getting Started
-
-### Prerequisites
-- Node.js 18+
-- npm, yarn, or pnpm
-
-### Installation
 ```bash
-# Clone the repository
 git clone https://github.com/IShauryaI/gadget-gaze.git
-
-# Navigate to project directory
 cd gadget-gaze
-
-# Install dependencies
 npm install
-
-# Start development server
 npm run dev
 ```
 
-### Available Scripts
+Open the address shown in the terminal.
+
+## Test it
+
 ```bash
-npm run dev        # Start development server
-npm run build      # Build for production
-npm run lint       # Run ESLint
-npm run preview    # Preview production build
+npm test
 ```
 
-## Contributing
+There are 12 tests for search, filters, spelling, compare, photos and the text reader.
 
-Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines.
+## Folders
 
-## License
+| Folder | What is inside |
+| --- | --- |
+| `src/pages` | Phone list, compare and phone detail pages |
+| `src/utils/searchUtils.ts` | Search, spelling and compare rules |
+| `src/utils/webcrawler` | Text reader |
+| `src/utils/mockData.ts` | The sample phones |
 
-This project is licensed under the MIT License - see [LICENSE](LICENSE) file for details.
+## Limits
+
+Search counts in the sample data are made up. Prices are launch prices.
+
+## Photos
+
+Six photos come from Wikimedia Commons and are cropped. Each one is credited with its licence at the bottom of the site. There was no free photo of the OnePlus 12 and the Motorola Edge 40 Pro, so those two are drawings.
+
+## Team
+
+A group project. Shaurya wrote the crawler and text analysis parts, and Aiswariya wrote the spelling checker.
