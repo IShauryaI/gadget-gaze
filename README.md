@@ -1,5 +1,8 @@
 # Gadget Gaze
 
+[![Tests](https://github.com/IShauryaI/gadget-gaze/actions/workflows/test.yml/badge.svg)](https://github.com/IShauryaI/gadget-gaze/actions/workflows/test.yml)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+
 A website to search and compare phones, built with React and TypeScript. The phone data is a small sample of eight phones that ships with the site, so it needs no server.
 
 ## What it does
