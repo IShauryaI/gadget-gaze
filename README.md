@@ -5,6 +5,16 @@
 
 A website to search and compare phones, built with React and TypeScript. The phone data is a small sample of eight phones that ships with the site, so it needs no server.
 
+## Screenshots
+
+![Two phones side by side. The better number wins each row.](docs/screenshots/compare.png)
+
+*Two phones side by side. The better number wins each row.*
+
+| | |
+| --- | --- |
+| ![Search and filters](docs/screenshots/search.png)<br>Search and filters | ![A typing mistake gets a suggestion](docs/screenshots/spelling.png)<br>A typing mistake gets a suggestion |
+
 ## What it does
 
 - **Search** by brand, model, chip, camera or feature, or with a price limit such as `phones under $800`
